@@ -1,4 +1,4 @@
-import { localizePage, localizedMetadata } from "@/lib/i18n/server";
+import { getLocale, localizePage, localizedMetadata } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Brand from "@/components/Brand";
 import Catalogue from "@/components/Catalogue";
@@ -6,6 +6,7 @@ import Contact from "@/components/Contact";
 import DirectContacts from "@/components/DirectContacts";
 import { toolPages } from "@/lib/tools";
 import { getProperties } from "@/lib/server";
+import { vilaDoCondePath } from "@/lib/vila-do-conde";
 import { locations, Property } from "@/lib/properties";
 const baseMetadata: Metadata = {
     title: "Casas e apartamentos no Grande Porto | Procuracasa",
@@ -14,6 +15,7 @@ const baseMetadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 export default async function Home() {
+    const isPortuguese = (await getLocale()) === "pt";
     let properties: Property[] = [];
     let unavailable = false;
     try {
@@ -127,7 +129,7 @@ export default async function Home() {
               localidades.
             </p>
             <div className="zone-list">
-              {locations.map((l, i) => (<a key={l} href="#contacto">
+              {locations.map((l, i) => (<a key={l} href={isPortuguese && l === "Vila do Conde" ? vilaDoCondePath : "#contacto"}>
                   <small>0{i + 1}</small>
                   {l}
                   <span>↗</span>

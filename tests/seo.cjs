@@ -19,3 +19,13 @@ const hostile={title:'</script><script>alert(1)</script>'};
 assert.ok(!jsonLd(hostile).includes('<'));
 assert.deepEqual(JSON.parse(jsonLd(hostile)),hostile);
 console.log('OK: property metadata, operations, status, canonical and safe JSON-LD.');
+const { vilaDoCondeListings, vilaDoCondePath } = readModule("src/lib/vila-do-conde.ts");
+const vdc = { ...p, location: "Vila do Conde" };
+assert.equal(vilaDoCondePath, "/comprar-casa-vila-do-conde");
+assert.deepEqual(vilaDoCondeListings([
+  vdc, { ...vdc, id: "mindelo", location: "Mindelo", property_type: "Moradia" },
+  { ...vdc, id: "azurara", location: "Azurara, Vila do Conde" },
+  { ...vdc, location: "Leça da Palmeira" }, { ...vdc, status: "vendido" },
+  { ...vdc, operation: "Arrendamento" }, { ...vdc, property_type: "Terreno" },
+]).map((item) => item.id), ["test", "mindelo", "azurara"]);
+console.log("OK: Vila do Conde area, active residential sales only.");
