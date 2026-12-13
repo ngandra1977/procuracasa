@@ -26,6 +26,10 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("x-site-locale", locale);
   headers.set("x-site-public-path", path);
-  return NextResponse.next({ request: { headers } });
+  const response = NextResponse.next({ request: { headers } });
+  if (request.nextUrl.hostname.endsWith(".workers.dev")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return response;
 }
 export const config = { matcher: ["/((?!api(?:/|$)|_next(?:/|$)|.*\\.[a-zA-Z0-9]+$).*)"] };

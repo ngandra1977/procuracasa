@@ -3,3 +3,9 @@ node_modules/
 .env*
 !.env.example
 *.tsbuildinfo
+/dist/
+.vinext/
+.cloudflare/
+
+.dev.vars*
+.wrangler/
