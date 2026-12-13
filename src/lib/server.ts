@@ -16,7 +16,7 @@ export async function database(path: string, init: RequestInit = {}) {
   if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const response = await fetch(`${process.env.SUPABASE_URL}${path}`, {
     ...init,
-    cache: "no-store",
+    ...(init.next?.revalidate ? {} : { cache: "no-store" as const }),
     headers,
   });
   if (!response.ok)
@@ -27,6 +27,7 @@ export async function getProperties(): Promise<Property[]> {
   if (!configured()) return [];
   const response = await database(
     "/rest/v1/properties?status=neq.rascunho&order=created_at.desc",
+    { next: { revalidate: 300, tags: ["public-properties"] } },
   );
   return response.json();
 }

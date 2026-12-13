@@ -4,6 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 let cookie;
+const invalidations = [];
+const cacheMock = {
+  revalidateTag: (tag, options) => invalidations.push([tag, options]),
+  revalidatePath: path => invalidations.push(path),
+};
 const modules = new Map();
 function load(relative) {
   const filename = path.resolve(relative);
@@ -11,7 +16,7 @@ function load(relative) {
   const module = { exports: {} };
   modules.set(filename, module);
   const source = ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const localRequire = (name) => name === 'next/headers' ? { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) } : name.startsWith('@/') ? load(`src/${name.slice(2)}.ts`) : name.startsWith('.') ? load(path.resolve(path.dirname(filename), `${name}.ts`)) : require(name);
+  const localRequire = (name) => name === 'next/cache' ? cacheMock : name === 'next/headers' ? { cookies: async () => ({ get: () => cookie ? { value: cookie } : undefined }) } : name.startsWith('@/') ? load(`src/${name.slice(2)}.ts`) : name.startsWith('.') ? load(path.resolve(path.dirname(filename), `${name}.ts`)) : require(name);
   new Function('require', 'module', 'exports', source)(localRequire, module, module.exports);
   return module.exports;
 }
@@ -61,12 +66,20 @@ function load(relative) {
       return new Response('{}');
     };
     await database('/storage/v1/object/property-images/test', { headers: { 'Content-Type': 'image/jpeg' } });
+    global.fetch = async (_, options) => {
+      assert.equal(options.cache, undefined);
+      assert.deepEqual(options.next, { revalidate: 300, tags: ['public-properties'] });
+      return new Response('[]');
+    };
+    await load('src/lib/server.ts').getProperties();
     let saved;
     global.fetch = async (url, options) => {
+      assert.equal(options.cache, 'no-store');
       saved = JSON.parse(options.body);
       return new Response(null, { status: 201 });
     };
     assert.equal((await properties.POST(request({ ...listing, status: 'rascunho', property_type: 'Terreno', bedrooms: undefined }))).status, 200);
+    assert.deepEqual(invalidations, [['public-properties', { expire: 0 }], '/sitemap.xml']);
     assert.equal(saved.property_type, 'Terreno');
     assert.equal(saved.bedrooms, 0, 'Um terreno não exige quartos');
     assert.equal((await properties.POST(request({ ...listing, status: 'rascunho', property_type: 'Moradia', bedrooms: 3 }))).status, 200);

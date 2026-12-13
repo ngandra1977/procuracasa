@@ -2,6 +2,13 @@ import { propertyTypes, isResidential } from "@/lib/properties";
 import { NextResponse } from "next/server";
 import { authorized } from "@/lib/auth";
 import { database } from "@/lib/server";
+import { revalidatePath, revalidateTag } from "next/cache";
+
+function refreshCatalogue() {
+  revalidateTag("public-properties", { expire: 0 });
+  revalidatePath("/sitemap.xml");
+}
+
 export async function GET() {
   if (!(await authorized())) return new Response(null, { status: 401 });
   try {
@@ -92,6 +99,7 @@ export async function POST(request: Request) {
       headers: { Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify(record),
     });
+    refreshCatalogue();
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(
@@ -109,6 +117,7 @@ export async function DELETE(request: Request) {
     return new Response(null, { status: 400 });
   try {
     await database(`/rest/v1/properties?id=eq.${id}`, { method: "DELETE" });
+    refreshCatalogue();
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

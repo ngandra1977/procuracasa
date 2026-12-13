@@ -1418,3 +1418,30 @@ select {
 .language-bar a[aria-current="page"] { background: var(--terra); color: var(--paper); }
 .language-bar small { color: var(--muted); font-size: 11px; }
 @media print { .language-bar { display: none; } }
+
+.visit-actions {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--paper);
+}
+.visit-actions a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 1px solid var(--terra);
+  color: var(--terra);
+  font-weight: 600;
+  text-align: center;
+}
+.visit-actions a:first-child {
+  background: var(--terra);
+  color: white;
+}
+@media (max-width: 640px) {
+  .visit-actions a { flex: 1; font-size: 14px; padding-inline: 4px; }
+}

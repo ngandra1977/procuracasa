@@ -12,7 +12,6 @@ const baseMetadata: Metadata = {
     description: "Conheça os imóveis da Procuracasa no Grande Porto, com especial atenção a Vila do Conde, Matosinhos e Leça da Palmeira. Consulte também outras zonas e ferramentas para comprar casa.",
     alternates: { canonical: "https://www.procuracasa.pt/" },
 };
-export const dynamic = "force-dynamic";
 export default async function Home() {
     let properties: Property[] = [];
     let unavailable = false;

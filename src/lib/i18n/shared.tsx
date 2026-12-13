@@ -14,8 +14,8 @@ export function localizedUrl(url: string, locale: Locale) {
   const base = "https://www.procuracasa.pt";
   return url.startsWith(base + "/") || url === base ? base + localizedPath(url.slice(base.length) || "/", locale) : localizedPath(url, locale);
 }
-export function translator(locale: Locale, dictionary: Dictionary) {
-  const patterns = Object.keys(dictionary).filter((key) => /\{\d+\}/.test(key)).map((key) => {
+function compilePatterns(dictionary: Dictionary) {
+  return Object.keys(dictionary).filter((key) => /\{\d+\}/.test(key)).map((key) => {
     const variables: string[] = [];
     const escaped = key.split(/(\{\d+\})/).map((part) => {
       if (/^\{\d+\}$/.test(part)) { variables.push(part); return "(.+?)"; }
@@ -23,6 +23,11 @@ export function translator(locale: Locale, dictionary: Dictionary) {
     }).join("");
     return { regex: new RegExp(`^${escaped}$`), variables, value: dictionary[key] };
   });
+}
+const compiled = new WeakMap<Dictionary, ReturnType<typeof compilePatterns>>();
+export function translator(locale: Locale, dictionary: Dictionary) {
+  const patterns = compiled.get(dictionary) ?? compilePatterns(dictionary);
+  compiled.set(dictionary, patterns);
   function t(value: string): string {
     if (locale === "pt" || !value.trim() || /^(?:\.{1,2}\/|\/|#|@\/)/.test(value.trim())) return value;
     const key = normalize(value);

@@ -10,7 +10,6 @@ import DirectContacts from "@/components/DirectContacts";
 import ShareProperty from "@/components/ShareProperty";
 import { getProperties } from "@/lib/server";
 import { price, isResidential } from "@/lib/properties";
-export const dynamic = "force-dynamic";
 const findProperty = cache(async (id: string) => (await getProperties()).find((p) => p.id === id));
 export async function generateMetadata({ params }: {
     params: Promise<{
@@ -39,6 +38,9 @@ export default async function PropertyPage({ params, }: {
     if (!p)
         notFound();
     const locale = await getLocale();
+    const message = p.status === "disponivel"
+      ? `Olá, Carla! Vi este imóvel no site Procuracasa e gostaria de saber quando posso visitá-lo. ${p.title} (ref. ${p.reference || p.id}) ${propertySeo(p).url}`
+      : `Olá, Carla! Vi ${p.title} no site Procuracasa. Tem imóveis semelhantes disponíveis em ${p.location}?`;
     const originalDescription = locale !== "pt" && !dictionaries[locale][normalize(p.description)];
     return localizePage((<>
       <header className="header">
@@ -65,6 +67,10 @@ export default async function PropertyPage({ params, }: {
         </p>
         <h1>{p.title}</h1>
         <p className="detail-price">{price(p)}</p>
+        <div className="visit-actions">
+          <a href={`https://wa.me/351926657638?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+          <a href="tel:+351926657638">Ligar diretamente</a>
+        </div>
         <ShareProperty title={p.title} url={propertySeo(p).url}/>
         <div className="gallery">
           {p.photos.map((photo, i) => (<a href={photo} target="_blank" rel="noreferrer" key={photo}>
