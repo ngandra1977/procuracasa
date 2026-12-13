@@ -26,7 +26,7 @@ export default async function Privacy() {
         <h2>Envio e armazenamento</h2>
         <p>
           O pedido é transmitido através do serviço Formspree, utilizado para a
-          receção de contactos. O site está alojado na Vercel. A carteira de
+          receção de contactos. O site está alojado na Netlify. A carteira de
           imóveis e respetivas fotografias é armazenada no Supabase quando este
           serviço está configurado. O formulário não guarda os seus dados na
           base de dados de imóveis.

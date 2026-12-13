@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Configure ADMIN_PASSWORD com pelo menos 16 caracteres na Vercel.",
+          "Configure ADMIN_PASSWORD com pelo menos 16 caracteres na Netlify.",
       },
       { status: 503 },
     );

@@ -1,4 +1,4 @@
-// Proteção por instância; complementar com regras persistentes no firewall da Vercel.
+// Proteção por instância; complementar com regras persistentes no firewall da Netlify.
 const attempts = new Map<string, { count: number; expires: number }>();
 export function rateLimited(request: Request, scope: string, limit: number) {
   const now = Date.now();
