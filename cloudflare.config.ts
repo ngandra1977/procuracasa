@@ -3,7 +3,7 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 export default defineConfig({
   worker: defineWorker({
     name: "procuracasa-teste",
-    entrypoint: "vinext/server/fetch-handler",
+    entrypoint: "./worker.mjs",
     compatibilityDate: "2026-12-13",
     assets: {
       htmlHandling: "none",
