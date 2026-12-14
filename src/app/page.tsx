@@ -6,7 +6,7 @@ import Contact from "@/components/Contact";
 import DirectContacts from "@/components/DirectContacts";
 import { toolPages } from "@/lib/tools";
 import { getProperties } from "@/lib/server";
-import { locations, Property } from "@/lib/properties";
+import { zoneLink, locations, Property } from "@/lib/properties";
 const baseMetadata: Metadata = {
     title: "Casas e apartamentos no Grande Porto | Procuracasa",
     description: "Conheça os imóveis da Procuracasa no Grande Porto, com especial atenção a Vila do Conde, Matosinhos e Leça da Palmeira. Consulte também outras zonas e ferramentas para comprar casa.",
@@ -126,8 +126,8 @@ export default async function Home() {
               localidades.
             </p>
             <div className="zone-list">
-              {locations.map((l, i) => (<a key={l} href="#contacto">
-                  <small>0{i + 1}</small>
+              {locations.map((l, i) => (<a key={l} href={zoneLink(l)}>
+                  <small>{String(i+1).padStart(2,"0")}</small>
                   {l}
                   <span>↗</span>
                 </a>))}

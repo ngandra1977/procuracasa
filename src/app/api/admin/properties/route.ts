@@ -1,4 +1,4 @@
-import { propertyTypes, isResidential } from "@/lib/properties";
+import { zones, propertyTypes, isResidential } from "@/lib/properties";
 import { NextResponse } from "next/server";
 import { authorized } from "@/lib/auth";
 import { database } from "@/lib/server";
@@ -36,6 +36,8 @@ export async function POST(request: Request) {
     if (
       !propertyTypes.includes(input.property_type) ||
       !input.title ||
+      (input.seo_title != null && (typeof input.seo_title !== "string" || input.seo_title.length > 100)) ||
+      (input.zone_slug != null && input.zone_slug !== "" && !zones.some(z => z.slug === input.zone_slug)) ||
       !input.location ||
       !["Venda", "Arrendamento"].includes(input.operation) ||
       !["disponivel", "reservado", "vendido", "rascunho"].includes(
@@ -94,6 +96,8 @@ export async function POST(request: Request) {
           : crypto.randomUUID(),
     };
     for (const field of fields) record[field] = input[field];
+    if ("seo_title" in input) record.seo_title = input.seo_title?.trim() || null;
+    if ("zone_slug" in input) record.zone_slug = input.zone_slug || null;
     await database("/rest/v1/properties?on_conflict=id", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates" },

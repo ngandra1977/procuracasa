@@ -1,3 +1,4 @@
+import { zones } from "@/lib/properties";
 import { locales, languageTags, localizedUrl } from "@/lib/i18n/shared";
 import type { MetadataRoute } from "next";
 import { getProperties } from "@/lib/server";
@@ -9,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/ferramentas",
     ...toolPages.map((t) => `/ferramentas/${t.slug}`),
+    ...zones.map(z=>"/zonas/"+z.slug),
     "/privacidade",
     "/termos",
   ];

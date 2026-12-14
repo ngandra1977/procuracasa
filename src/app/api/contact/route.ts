@@ -1,3 +1,4 @@
+import { record } from "@/lib/activity";
 import { rateLimited } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 export async function POST(request: Request) {
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       }),
     });
     if (!response.ok) throw new Error();
+    await record(request,input.page,"form").catch(()=>{});
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json(

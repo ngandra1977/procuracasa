@@ -1,6 +1,7 @@
-import { localizePage, localizedMetadata } from "@/lib/i18n/server";
+import { getLocale, localizePage, localizedMetadata } from "@/lib/i18n/server";
 import Brand from "@/components/Brand";
 export default async function Privacy() {
+    const locale = await getLocale();
     return localizePage((<>
       <header className="header">
         <Brand />
@@ -31,6 +32,13 @@ export default async function Privacy() {
           serviço está configurado. O formulário não guarda os seus dados na
           base de dados de imóveis.
         </p>
+        <p>{{
+          pt:"No Supabase guardamos totais diários por página de aberturas, cliques de contacto, partilhas, cópias de links e formulários aceites. Estes contadores não usam cookies nem guardam IP, identificadores de visitantes ou dados do formulário.",
+          en:"We store daily page totals for opens, contact clicks, shares, link copies and accepted forms in Supabase. These counters use no cookies and store no IP addresses, visitor IDs or form data.",
+          fr:"Supabase conserve par page les totaux quotidiens des ouvertures, clics de contact, partages, copies de liens et formulaires acceptés. Ces compteurs fonctionnent sans cookies et ne stockent ni IP, ni identifiants des visiteurs, ni données des formulaires.",
+          es:"En Supabase guardamos totales diarios por página de aperturas, clics de contacto, enlaces compartidos o copiados y formularios aceptados. Estos contadores no usan cookies ni guardan IP, identificadores ni datos del formulario.",
+          de:"Supabase speichert pro Seite Tageswerte für Aufrufe, Kontaktklicks, geteilte und kopierte Links sowie angenommene Formulare. Die Zähler verwenden keine Cookies und speichern weder IP-Adressen noch Besucherkennungen oder Formulardaten."
+        }[locale]}</p>
         <h2>Calculadoras e checklists</h2>
         <p>
           Os valores introduzidos nas calculadoras são processados no navegador

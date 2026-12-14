@@ -1,14 +1,16 @@
 "use client";
+import { activityPage } from "@/components/ActivityTracker";
 import { useLocalize } from "@/lib/i18n/client";
 import { FormEvent, useState } from "react";
 import { locations, propertyTypes, isResidential } from "@/lib/properties";
-export default function Contact({ initial = "", initialPropertyType = "", }: {
+export default function Contact({ initialZone = "", initial = "", initialPropertyType = "", }: {
+    initialZone?: string;
     initial?: string;
     initialPropertyType?: string;
 }) {
     const localize = useLocalize();
     const [propertyType, setPropertyType] = useState(initialPropertyType);
-    const [zone, setZone] = useState("");
+    const [zone, setZone] = useState(initialZone);
     const showBedrooms = !propertyType || isResidential(propertyType);
     const [state, setState] = useState("");
     const [busy, setBusy] = useState(false);
@@ -30,6 +32,7 @@ export default function Contact({ initial = "", initialPropertyType = "", }: {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    page: activityPage(),
                     name: data.get("name"),
                     email: data.get("email"),
                     consent: data.get("consent") === "on",
@@ -43,7 +46,7 @@ export default function Contact({ initial = "", initialPropertyType = "", }: {
             setState("Pedido enviado. Entraremos em contacto consigo.");
             form.reset();
             setPropertyType(initialPropertyType);
-            setZone("");
+            setZone(initialZone);
         }
         catch (error) {
             setState(error instanceof Error ? error.message : "Não foi possível enviar.");

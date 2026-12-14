@@ -9,7 +9,7 @@ export function propertySeo(p: Property, locale: "pt" | "en" | "fr" | "de" | "es
   const operation = p.operation === "Venda" ? "à venda" : "para arrendar";
   const state = p.status === "reservado" ? "Reservado. " : p.status === "vendido" ? "Vendido / arrendado. " : "";
   return {
-    title: `${kind} ${operation} em ${p.location} | Procuracasa`,
+    title: p.seo_title?.trim() ? p.seo_title.trim()+" | Procuracasa" : `${kind} ${operation} em ${p.location} | Procuracasa`,
     description: `${state}${kind} ${operation} em ${p.location}, ${p.area} m², ${price(p)}. Consulte fotografias, características e informações sobre o imóvel na Procuracasa.`,
     url: `${SITE_URL}/imoveis/${p.id}`,
   };

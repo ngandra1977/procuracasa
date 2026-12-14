@@ -36,6 +36,8 @@ function load(relative) {
   cookie = undefined;
   const properties = load('src/app/api/admin/properties/route.ts');
   assert.equal((await properties.GET()).status, 401);
+  const activity = load('src/app/api/activity/route.ts');
+  assert.equal((await activity.GET()).status,401);
   const upload = load('src/app/api/admin/upload/route.ts');
   assert.equal((await upload.POST(new Request('https://example.test/api/admin/upload', { method: 'POST' }))).status, 401);
   cookie = auth.session();
@@ -88,6 +90,18 @@ function load(relative) {
     assert.equal((await properties.POST(request({ ...listing, status: 'rascunho' }))).status, 200);
     assert.equal(saved.property_type, 'Apartamento', 'Compatibilidade com anúncios anteriores');
     assert.equal((await properties.POST(request({ ...listing, status: 'rascunho', property_type: 'invalid' }))).status, 400);
+    assert.equal((await properties.POST(request({...listing,status:'rascunho',seo_title:'a'.repeat(101)}))).status,400);
+    assert.equal((await properties.POST(request({...listing,status:'rascunho',zone_slug:'unknown'}))).status,400);
+    assert.equal((await activity.POST(request({page:'home',action:'form'}))).status,400);
+    assert.equal((await activity.POST(request({page:'foo@example.com',action:'view'}))).status,400);
+    assert.equal((await activity.POST(request({page:'mindelo',action:'phone'}))).status,204);
+    assert.deepEqual(saved,{page_key:'mindelo',event_name:'phone'});
+    global.fetch=async (url,options)=>{saved=JSON.parse(options.body);return new Response("{}")};
+    const form={name:'Pessoa',email:'a@example.org',message:'Teste',consent:true,page:'azurara'};
+    assert.equal((await contact.POST(request(form))).status,200);
+    assert.deepEqual(saved,{page_key:'azurara',event_name:'form'});
+    global.fetch=async url=>{if(url.includes('supabase'))throw Error();return new Response('{}')};
+    assert.equal((await contact.POST(request(form))).status,200);
     delete process.env.SUPABASE_SECRET_KEY;
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'legacy-test-only';
     global.fetch = async (url, options) => {

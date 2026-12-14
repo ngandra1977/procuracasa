@@ -1,8 +1,9 @@
 "use client";
+import Activity from "@/components/Activity";
 import { FormEvent, useEffect, useState } from "react";
 import Brand from "@/components/Brand";
 import {
-  locations,
+  locations, zones,
   Property,
   price,
   propertyTypes,
@@ -187,6 +188,7 @@ export default function Management() {
             >
               + Adicionar imóvel
             </button>
+            <Activity items={items}/>
             {edit && (
               <form className="admin-form" onSubmit={save}>
                 <h2>{edit.id ? "Editar imóvel" : "Novo imóvel"}</h2>
@@ -198,6 +200,19 @@ export default function Management() {
                     value={edit.title}
                     onChange={(e) => field("title", e.target.value)}
                   />
+                </label>
+                <label>
+                  Título para o Google em português
+                  <input maxLength={100} value={edit.seo_title || ""} placeholder="Automático se ficar em branco" onChange={e=>field("seo_title",e.target.value)} />
+                  <small>Também usado nas partilhas. O Google pode ajustar o título.</small>
+                </label>
+                <label>
+                  Página de zona
+                  <select value={edit.zone_slug || ""} onChange={e=>field("zone_slug",e.target.value)}>
+                    <option value="">Automática pela localização</option>
+                    {zones.map(z=><option key={z.slug} value={z.slug}>{z.name}</option>)}
+                  </select>
+                  <small>Escolha a localidade mais específica. O concelho é incluído automaticamente quando tem página.</small>
                 </label>
                 <label>
                   Tipo de imóvel

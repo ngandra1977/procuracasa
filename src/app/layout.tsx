@@ -1,3 +1,4 @@
+import ActivityTracker from "@/components/ActivityTracker";
 import type { Metadata } from "next";
 import { ReactNode } from "react";
 import "./globals.css";
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={languageTags[locale]}>
       <body><LocaleProvider locale={locale} dictionary={dictionary}>
         {!path.startsWith("/gestao") && <LanguageSwitcher locale={locale} path={path} dictionary={dictionary} />}
+        <ActivityTracker/>
         {children}
       </LocaleProvider></body>
     </html>

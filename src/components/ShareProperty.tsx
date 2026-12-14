@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/components/ActivityTracker";
 import { useLocalize } from "@/lib/i18n/client";
 import { useState } from "react";
 export default function ShareProperty({ title, url }: {
@@ -17,6 +18,7 @@ export default function ShareProperty({ title, url }: {
             if (typeof navigator.share === "function") {
                 try {
                     await navigator.share({ title, url });
+                    track("share");
                     return;
                 }
                 catch (error) {
@@ -27,6 +29,7 @@ export default function ShareProperty({ title, url }: {
             }
             try {
                 await navigator.clipboard.writeText(url);
+                track("copy");
                 setMessage("Link copiado. Pode colá-lo numa mensagem ou publicação.");
             }
             catch {

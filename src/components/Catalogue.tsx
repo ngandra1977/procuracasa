@@ -2,7 +2,8 @@
 import { useLocalize } from "@/lib/i18n/client";
 import { useState } from "react";
 import { Property, price, propertyTypes, isResidential, } from "@/lib/properties";
-export default function Catalogue({ properties }: {
+export default function Catalogue({ properties, compact = false }: {
+    compact?: boolean;
     properties: Property[];
 }) {
     const localize = useLocalize();
@@ -16,7 +17,7 @@ export default function Catalogue({ properties }: {
         (!operation || p.operation === operation) &&
         (!budget || p.price <= Number(budget)));
     return localize((<>
-      <div className="filters">
+      {!compact && <div className="filters">
         <label>
           Tipo de imóvel
           <select value={propertyType} onChange={(e) => setPropertyType(e.target.value)}>
@@ -51,7 +52,7 @@ export default function Catalogue({ properties }: {
         }}>
           Limpar filtros ↺
         </button>
-      </div>
+      </div>}
       <p className="results" aria-live="polite">
         {filtered.length}{" "}
         {filtered.length === 1 ? "imóvel encontrado" : "imóveis encontrados"}
