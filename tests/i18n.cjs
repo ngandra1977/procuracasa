@@ -11,6 +11,10 @@ assert.equal(localizedUrl('https://www.procuracasa.pt/en/imoveis/abc','fr'),'htt
 for(const lang of ['en','fr','de','es']){
  const dictionary=JSON.parse(fs.readFileSync('src/lib/i18n/'+lang+'.json'));
  const t=translator(lang,dictionary);
+ const longCopy='Apartamento com vista de mar e varanda. '.repeat(45);
+ assert.equal(t(longCopy),longCopy,'Keep original listing copy if no translation exists');
+ const exact=translator(lang,{[shared.normalize(longCopy)]:'translated'});
+ assert.equal(exact(longCopy).trim(),'translated','Still translate long dictionary entries');
  for(const [source,translated] of Object.entries(dictionary)){
   assert.ok(!/^(?:\.{1,2}\/|\/|#|@\/)/.test(source.trim()),'Technical path leaked into public dictionary: '+source);
   assert.ok(!/^\S*\/\S*$/.test(source.trim()),'Module specifier or route leaked into public dictionary: '+source);

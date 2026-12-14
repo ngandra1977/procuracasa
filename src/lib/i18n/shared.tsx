@@ -32,6 +32,8 @@ export function translator(locale: Locale, dictionary: Dictionary) {
     if (locale === "pt" || !value.trim() || /^(?:\.{1,2}\/|\/|#|@\/)/.test(value.trim())) return value;
     const key = normalize(value);
     let result = dictionary[key];
+    // Templates are short UI labels. Long listing copy only uses exact translations.
+    if (!result && key.length > 320) return value;
     if (!result) {
       for (const pattern of patterns) {
         const match = key.match(pattern.regex);
